@@ -1,14 +1,14 @@
 /**
- * Stimulus and reveal drawing. Everything is drawn from `Task.params`.
+ * Stimulus and reveal drawing, driven only by `Task.params` (see src/shared/tasks.ts).
  * Unit space: the stimulus box is W (= 4/3) wide and 1 tall.
  *
  * Params read per type (numbers, or flat number arrays):
- *  count  dots=[x0,y0,x1,y1,...]
- *  share  variant (0 pie, 1 strip), frac (0..1 shaded),
- *         pie: start (radians); strip: waves=[amp,freq,phase,...] (triples)
- *  angle  a0 (radians), dir (1|-1), vx, vy (vertex), l1, l2 (ray lengths), deg
- *  length ax, ay, aang, alen, bx, by, bang, blen (centre, angle radians, length)
- *  area   pts=[x0,y0,...] (polygon), s (unit square side), sqx, sqy (sample square origin)
+ *  count  xs, ys (dot centres, x as a fraction of box width, y of height), r, aspect
+ *  share  kind (0 pie, 1 strip), frac; pie: start, cx, cy, R;
+ *         strip: x0, y0, w, h, wa1..wa3, wp1..wp3
+ *  angle  vx, vy, a1, a2 (ray angles, radians), l1, l2
+ *  length ax1, ay1, ax2, ay2, bx1, by1, bx2, by2 (segment endpoints)
+ *  area   px, py (polygon vertices), s (unit square side), sqx, sqy (unit square corner)
  */
 import type {Crowd, Task, TaskType} from '../shared/api.ts'
 
@@ -24,8 +24,7 @@ export const C = {
 }
 const SERIF =
   '"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif'
-const MONO =
-  'ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace'
+const MONO = 'ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace'
 
 type Params = Task['params']
 const num = (p: Params, k: string, d = 0): number => {
@@ -87,13 +86,25 @@ export class Stage {
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.clearRect(0, 0, this.c.width, this.c.height)
     framePanel(c, this)
-    c.setTransform(d * this.scale, 0, 0, d * this.scale, d * this.ox, d * this.oy)
+    c.setTransform(
+      d * this.scale,
+      0,
+      0,
+      d * this.scale,
+      d * this.ox,
+      d * this.oy,
+    )
     if (!this.task) return
     if (this.mode === 'hidden') {
       hiddenFace(c, this)
       return
     }
-    DRAW[this.task.type](c, this, this.task, this.mode === 'reveal' ? this.p : -1)
+    DRAW[this.task.type](
+      c,
+      this,
+      this.task,
+      this.mode === 'reveal' ? this.p : -1,
+    )
   }
 }
 
@@ -205,9 +216,9 @@ const dotCache = new WeakMap<Task, {order: number[]; rank: number[]}>()
 function dotOrder(t: Task, n: number) {
   let o = dotCache.get(t)
   if (!o) {
-    const dots = arr(t.params, 'dots')
+    const xs = arr(t.params, 'xs')
     const order = Array.from({length: n}, (_, i) => i).sort(
-      (a, b) => at(dots, 2 * a) - at(dots, 2 * b),
+      (a, b) => at(xs, a) - at(xs, b),
     )
     const rank: number[] = []
     order.forEach((idx, r) => {
@@ -218,21 +229,24 @@ function dotOrder(t: Task, n: number) {
   }
   return o
 }
-export const dotTotal = (t: Task): number => arr(t.params, 'dots').length / 2
+export const dotTotal = (t: Task): number => arr(t.params, 'xs').length
 
 function drawCount(c: Ctx, S: Stage, t: Task, p: number): void {
-  const dots = arr(t.params, 'dots')
-  const n = dots.length / 2
+  const xs = arr(t.params, 'xs')
+  const ys = arr(t.params, 'ys')
+  const asp = num(t.params, 'aspect', W)
+  const r = num(t.params, 'r', 0.017)
+  const n = xs.length
   const {order, rank} = dotOrder(t, n)
   const k = p < 0 ? 0 : Math.floor(p * n + 1e-9)
   for (let i = 0; i < n; i++) {
     c.beginPath()
-    c.arc(at(dots, 2 * i), at(dots, 2 * i + 1), 0.017, 0, TAU)
+    c.arc(at(xs, i) * asp, at(ys, i), r, 0, TAU)
     c.fillStyle = (rank[i] ?? 0) < k ? C.verm : C.ink
     c.fill()
   }
   if (p >= 0 && k > 0 && k < n) {
-    const x = at(dots, 2 * (order[k - 1] ?? 0)) + 0.03
+    const x = at(xs, order[k - 1] ?? 0) * asp + 0.03
     c.beginPath()
     c.moveTo(x, 0.03)
     c.lineTo(x, 0.97)
@@ -243,7 +257,14 @@ function drawCount(c: Ctx, S: Stage, t: Task, p: number): void {
 }
 
 /* ---------- share ---------- */
-function wedgePath(c: Ctx, cx: number, cy: number, R: number, a0: number, sw: number) {
+function wedgePath(
+  c: Ctx,
+  cx: number,
+  cy: number,
+  R: number,
+  a0: number,
+  sw: number,
+) {
   c.beginPath()
   c.moveTo(cx, cy)
   c.arc(cx, cy, R, a0, a0 + sw)
@@ -253,11 +274,11 @@ function wedgePath(c: Ctx, cx: number, cy: number, R: number, a0: number, sw: nu
 function drawShare(c: Ctx, S: Stage, t: Task, p: number): void {
   const P = t.params
   const frac = num(P, 'frac')
-  const m = p < 0 ? 0 : p
-  if (num(P, 'variant') !== 1) {
-    const cx = W / 2
-    const cy = 0.5
-    const R = 0.4
+  const m = Math.max(0, p)
+  if (num(P, 'kind') !== 1) {
+    const cx = num(P, 'cx', W / 2)
+    const cy = num(P, 'cy', 0.5)
+    const R = num(P, 'R', 0.4)
     const start = num(P, 'start')
     const sw = frac * TAU
     wedgePath(c, cx, cy, R, start, sw)
@@ -288,7 +309,10 @@ function drawShare(c: Ctx, S: Stage, t: Task, p: number): void {
         const l = i % 5 === 0 ? 0.06 : 0.03
         c.beginPath()
         c.moveTo(cx + Math.cos(a) * (R + 0.004), cy + Math.sin(a) * (R + 0.004))
-        c.lineTo(cx + Math.cos(a) * (R + 0.004 + l), cy + Math.sin(a) * (R + 0.004 + l))
+        c.lineTo(
+          cx + Math.cos(a) * (R + 0.004 + l),
+          cy + Math.sin(a) * (R + 0.004 + l),
+        )
         c.stroke()
       }
       c.globalAlpha = 1
@@ -301,18 +325,18 @@ function drawShare(c: Ctx, S: Stage, t: Task, p: number): void {
     return
   }
   // irregular strip: the shaded part is left of a wavy edge
-  const waves = arr(P, 'waves')
-  const x0 = (W - 1) / 2
-  const y0 = 0.22
-  const w = 1
-  const h = 0.56
+  const x0 = num(P, 'x0', (W - 1) / 2)
+  const y0 = num(P, 'y0', 0.22)
+  const w = num(P, 'w', 1)
+  const h = num(P, 'h', 0.56)
   const edge = (y01: number): number => {
     let v = frac
-    for (let k = 0; k + 2 < waves.length; k += 3)
-      v += at(waves, k) * Math.sin(TAU * at(waves, k + 1) * y01 + at(waves, k + 2))
+    for (let k = 1; k <= 3; k++)
+      v += num(P, `wa${k}`) * Math.sin(TAU * k * y01 + num(P, `wp${k}`))
     return v
   }
-  const X = (y01: number, mm: number): number => x0 + w * lerp(edge(y01), frac, mm)
+  const X = (y01: number, mm: number): number =>
+    x0 + w * lerp(edge(y01), frac, mm)
   const e = ease(m)
   c.beginPath()
   c.moveTo(x0, y0)
@@ -366,13 +390,15 @@ function drawShare(c: Ctx, S: Stage, t: Task, p: number): void {
 /* ---------- angle ---------- */
 function drawAngle(c: Ctx, S: Stage, t: Task, p: number): void {
   const P = t.params
-  const a0 = num(P, 'a0')
-  const dir = num(P, 'dir', 1) < 0 ? -1 : 1
+  const a0 = num(P, 'a1')
+  const a1 = num(P, 'a2')
   const vx = num(P, 'vx', W / 2)
   const vy = num(P, 'vy', 0.5)
-  const deg = num(P, 'deg')
-  const sw = (deg * Math.PI) / 180
-  const a1 = a0 + dir * sw
+  // signed sweep from the first ray to the second, in (-pi, pi]
+  const signed = ((((a1 - a0 + Math.PI) % TAU) + TAU) % TAU) - Math.PI
+  const dir = signed < 0 ? -1 : 1
+  const sw = Math.abs(signed)
+  const deg = (sw * 180) / Math.PI
   const l1 = num(P, 'l1', 0.35)
   const l2 = num(P, 'l2', 0.35)
   const ends: [number, number][] = [
@@ -430,12 +456,18 @@ function drawAngle(c: Ctx, S: Stage, t: Task, p: number): void {
 
 /* ---------- length ---------- */
 type Seg = {cx: number; cy: number; ang: number; len: number}
-const segOf = (P: Params, k: 'a' | 'b'): Seg => ({
-  cx: num(P, `${k}x`, W / 2),
-  cy: num(P, `${k}y`, 0.5),
-  ang: num(P, `${k}ang`),
-  len: num(P, `${k}len`, 0.4),
-})
+const segOf = (P: Params, k: 'a' | 'b'): Seg => {
+  const x1 = num(P, `${k}x1`)
+  const y1 = num(P, `${k}y1`)
+  const x2 = num(P, `${k}x2`)
+  const y2 = num(P, `${k}y2`)
+  return {
+    cx: (x1 + x2) / 2,
+    cy: (y1 + y2) / 2,
+    ang: Math.atan2(y2 - y1, x2 - x1),
+    len: Math.hypot(x2 - x1, y2 - y1),
+  }
+}
 const segEnds = (s: Seg): [number, number, number, number] => {
   const dx = (Math.cos(s.ang) * s.len) / 2
   const dy = (Math.sin(s.ang) * s.len) / 2
@@ -455,7 +487,13 @@ function drawLength(c: Ctx, S: Stage, t: Task, p: number): void {
     c.lineWidth = lw(S, 3.2)
     c.stroke()
   }
-  const bar = (x: number, y: number, ang: number, color: string, len: number) => {
+  const bar = (
+    x: number,
+    y: number,
+    ang: number,
+    color: string,
+    len: number,
+  ) => {
     const nx = -Math.sin(ang) * len
     const ny = Math.cos(ang) * len
     c.beginPath()
@@ -472,8 +510,30 @@ function drawLength(c: Ctx, S: Stage, t: Task, p: number): void {
     bar(e[2], e[3], s.ang, C.ink, 0.02)
   }
   const fs = Math.max(15, S.scale * 0.065)
-  text(c, S, 'A', A.cx, A.cy + (topA ? -0.09 : 0.09), fs, `italic 700 {px} ${SERIF}`, C.ink, 'center', true)
-  text(c, S, 'B', B.cx, B.cy + (topA ? 0.09 : -0.09), fs, `italic 700 {px} ${SERIF}`, C.ink, 'center', true)
+  text(
+    c,
+    S,
+    'A',
+    A.cx,
+    A.cy + (topA ? -0.09 : 0.09),
+    fs,
+    `italic 700 {px} ${SERIF}`,
+    C.ink,
+    'center',
+    true,
+  )
+  text(
+    c,
+    S,
+    'B',
+    B.cx,
+    B.cy + (topA ? 0.09 : -0.09),
+    fs,
+    `italic 700 {px} ${SERIF}`,
+    C.ink,
+    'center',
+    true,
+  )
   if (p < 0) return
   const u = B.len / 10
   const st1 = Math.min(1, p / 0.4)
@@ -486,7 +546,18 @@ function drawLength(c: Ctx, S: Stage, t: Task, p: number): void {
   for (let k = 0; k <= Math.floor(st1 * 10 + 1e-9); k++)
     bar(qb[0] + cb * u * k, qb[1] + sb * u * k, B.ang, C.verm, 0.026)
   if (st1 >= 1)
-    text(c, S, 'B = 100%', B.cx, B.cy + (topA ? 0.15 : -0.15), Math.max(11, S.scale * 0.04), `700 {px} ${MONO}`, C.vermd, 'center', true)
+    text(
+      c,
+      S,
+      'B = 100%',
+      B.cx,
+      B.cy + (topA ? 0.15 : -0.15),
+      Math.max(11, S.scale * 0.04),
+      `700 {px} ${MONO}`,
+      C.vermd,
+      'center',
+      true,
+    )
   if (st2 > 0) {
     seg(A, C.verm, st2)
     const ca = Math.cos(A.ang)
@@ -498,14 +569,14 @@ function drawLength(c: Ctx, S: Stage, t: Task, p: number): void {
 }
 
 /* ---------- area ---------- */
-function inPoly(x: number, y: number, pts: number[]): boolean {
-  const n = pts.length / 2
+function inPoly(x: number, y: number, px: number[], py: number[]): boolean {
+  const n = px.length
   let inside = false
   for (let i = 0, j = n - 1; i < n; j = i++) {
-    const xi = at(pts, 2 * i)
-    const yi = at(pts, 2 * i + 1)
-    const xj = at(pts, 2 * j)
-    const yj = at(pts, 2 * j + 1)
+    const xi = at(px, i)
+    const yi = at(py, i)
+    const xj = at(px, j)
+    const yj = at(py, j)
     if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
       inside = !inside
   }
@@ -517,17 +588,18 @@ const tileCache = new WeakMap<Task, Tiles>()
 function areaTiles(t: Task): Tiles {
   const hit = tileCache.get(t)
   if (hit) return hit
-  const pts = arr(t.params, 'pts')
+  const px = arr(t.params, 'px')
+  const py = arr(t.params, 'py')
   const s = Math.max(0.01, num(t.params, 's', 0.08))
   let minx = 9
   let miny = 9
   let maxx = -9
   let maxy = -9
-  for (let i = 0; i + 1 < pts.length; i += 2) {
-    minx = Math.min(minx, at(pts, i))
-    maxx = Math.max(maxx, at(pts, i))
-    miny = Math.min(miny, at(pts, i + 1))
-    maxy = Math.max(maxy, at(pts, i + 1))
+  for (let i = 0; i < px.length; i++) {
+    minx = Math.min(minx, at(px, i))
+    maxx = Math.max(maxx, at(px, i))
+    miny = Math.min(miny, at(py, i))
+    maxy = Math.max(maxy, at(py, i))
   }
   const cells: Tiles['cells'] = []
   let total = 0
@@ -537,7 +609,8 @@ function areaTiles(t: Task): Tiles {
       let n = 0
       for (let a = 0; a < S; a++)
         for (let b = 0; b < S; b++)
-          if (inPoly(x + ((a + 0.5) * s) / S, y + ((b + 0.5) * s) / S, pts)) n++
+          if (inPoly(x + ((a + 0.5) * s) / S, y + ((b + 0.5) * s) / S, px, py))
+            n++
       if (n) {
         const cov = n / (S * S)
         cells.push({x, y, cov})
@@ -552,14 +625,15 @@ function areaTiles(t: Task): Tiles {
 
 function drawArea(c: Ctx, S: Stage, t: Task, p: number): void {
   const P = t.params
-  const pts = arr(P, 'pts')
+  const px = arr(P, 'px')
+  const py = arr(P, 'py')
   const s = Math.max(0.01, num(P, 's', 0.08))
   const sqx = num(P, 'sqx')
   const sqy = num(P, 'sqy')
   const blob = (): void => {
     c.beginPath()
-    for (let i = 0; i + 1 < pts.length; i += 2)
-      i ? c.lineTo(at(pts, i), at(pts, i + 1)) : c.moveTo(at(pts, i), at(pts, i + 1))
+    for (let i = 0; i < px.length; i++)
+      i ? c.lineTo(at(px, i), at(py, i)) : c.moveTo(at(px, i), at(py, i))
     c.closePath()
   }
   blob()
@@ -593,14 +667,24 @@ function drawArea(c: Ctx, S: Stage, t: Task, p: number): void {
   c.strokeStyle = C.ink
   c.lineWidth = lw(S, 2)
   c.strokeRect(sqx, sqy, s, s)
-  text(c, S, '1 square', sqx + s / 2, sqy + s + 0.05, Math.max(11, S.scale * 0.04), `600 {px} ${MONO}`, C.ink)
+  text(
+    c,
+    S,
+    '1 square',
+    sqx + s / 2,
+    sqy + s + 0.05,
+    Math.max(11, S.scale * 0.04),
+    `600 {px} ${MONO}`,
+    C.ink,
+  )
 }
 
 /** Number shown in the big counter while the reveal runs (0..1 progress). */
 export function counterValue(t: Task, p: number, truth: number): number {
   if (p >= 1) return truth
   if (t.type === 'count') return Math.floor(p * dotTotal(t) + 1e-9)
-  if (t.type === 'length') return Math.round(truth * (p < 0.4 ? 0 : (p - 0.4) / 0.6))
+  if (t.type === 'length')
+    return Math.round(truth * (p < 0.4 ? 0 : (p - 0.4) / 0.6))
   if (t.type === 'area') {
     const T = areaTiles(t)
     let cum = 0
@@ -661,11 +745,34 @@ export function nlineSVG(
   s += `<text x="${x0}" y="${ay + 21}" font-size="10" font-family='${MONO}' fill="#4b5266" text-anchor="start">${t.min}</text>`
   s += `<text x="${x1}" y="${ay + 21}" font-size="10" font-family='${MONO}' fill="#4b5266" text-anchor="end">${t.max}</text>`
   const marks = [
-    {v: truth, lab: `TRUTH ${truth}`, col: C.vermd, row: 11, shape: 'd', fill: C.verm},
+    {
+      v: truth,
+      lab: `TRUTH ${truth}`,
+      col: C.vermd,
+      row: 11,
+      shape: 'd',
+      fill: C.verm,
+    },
     ...(crowd
-      ? [{v: crowd.median, lab: `CROWD ${Math.round(crowd.median)}`, col: C.graph, row: 25, shape: 's', fill: C.graph}]
+      ? [
+          {
+            v: crowd.median,
+            lab: `CROWD ${Math.round(crowd.median)}`,
+            col: C.graph,
+            row: 25,
+            shape: 's',
+            fill: C.graph,
+          },
+        ]
       : []),
-    {v: guess, lab: `YOU ${guess}`, col: C.pencil, row: crowd ? 39 : 25, shape: 'c', fill: C.pencil},
+    {
+      v: guess,
+      lab: `YOU ${guess}`,
+      col: C.pencil,
+      row: crowd ? 39 : 25,
+      shape: 'c',
+      fill: C.pencil,
+    },
   ]
   for (const m of marks) {
     const x = X(m.v)
@@ -752,7 +859,8 @@ export function heroSVG(): string {
     if (pts.some(q => Math.hypot(q[0] - x, q[1] - y) < 11)) continue
     pts.push([x, y])
   }
-  for (const q of pts) s += `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="3" fill="#1b2a4a"/>`
+  for (const q of pts)
+    s += `<circle cx="${f(q[0])}" cy="${f(q[1])}" r="3" fill="#1b2a4a"/>`
   const tip = pol(62, 96)
   const cm = pol(60, R + 9)
   const yo = pol(51, R + 9)

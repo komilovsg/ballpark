@@ -35,11 +35,17 @@ import {
   verdict,
 } from './util.ts'
 
-const SCREENS = ['loading', 'error', 'morning', 'task', 'reveal', 'result'] as const
+const SCREENS = [
+  'loading',
+  'error',
+  'morning',
+  'task',
+  'reveal',
+  'result',
+] as const
 type Screen = (typeof SCREENS)[number]
 
 let st: StateRsp
-let screen: Screen = 'loading'
 let phase: 'idle' | 'view' | 'guess' | 'sending' | 'locked' = 'idle'
 let curIdx = 0
 let timerRaf = 0
@@ -70,7 +76,6 @@ const markSeen = (day: string): void => {
 }
 
 function show(name: Screen): void {
-  screen = name
   for (const s of SCREENS) $(`s-${s}`).hidden = s !== name
   document.body.dataset.screen = name
   clearInterval(cdTimer)
@@ -223,7 +228,10 @@ function startTask(i: number): void {
   tStage.mode = 'stim'
   show('task')
   tStage.render()
-  $('t-canvas').setAttribute('aria-label', `Stimulus for task ${i + 1}: ${t.prompt}`)
+  $('t-canvas').setAttribute(
+    'aria-label',
+    `Stimulus for task ${i + 1}: ${t.prompt}`,
+  )
   announce(`Task ${i + 1} of ${st.tasks.length}. ${t.prompt}`)
   const dur = t.showFor * 1000
   const t0 = performance.now()
@@ -270,7 +278,10 @@ async function lockIn(): Promise<void> {
   hideErr()
   const lock = $('lock') as HTMLButtonElement
   lock.disabled = true
-  const r = await post<GuessRsp>(Endpoint.Guess, {task: i, guess: v} satisfies GuessReq)
+  const r = await post<GuessRsp>(Endpoint.Guess, {
+    task: i,
+    guess: v,
+  } satisfies GuessReq)
   if (r.ok) {
     st = r.data
     const a = st.me.answers[i]
@@ -294,8 +305,10 @@ async function lockIn(): Promise<void> {
   }
   phase = 'guess'
   lock.disabled = false
-  if (code === 'out-of-range') showErr(`Pick a number from ${t.min} to ${t.max}.`)
-  else if (code === 'not-logged-in') showErr('Log in to Reddit to lock in your guesses.')
+  if (code === 'out-of-range')
+    showErr(`Pick a number from ${t.min} to ${t.max}.`)
+  else if (code === 'not-logged-in')
+    showErr('Log in to Reddit to lock in your guesses.')
   else if (status === 0) showErr("Couldn't reach the server. Try again.")
   else showErr("Couldn't lock that in. Try again.")
 }
@@ -319,7 +332,13 @@ async function syncSoon(): Promise<void> {
 }
 
 /* ---------- reveal ---------- */
-const DUR: Record<string, number> = {count: 2600, share: 1700, angle: 1700, length: 2600, area: 2600}
+const DUR: Record<string, number> = {
+  count: 2600,
+  share: 1700,
+  angle: 1700,
+  length: 2600,
+  area: 2600,
+}
 const FADES = ['r-line', 'r-nline', 'r-pts']
 
 function startReveal(i: number, a: Answer, crowd: Crowd | null): void {
@@ -339,8 +358,10 @@ function startReveal(i: number, a: Answer, crowd: Crowd | null): void {
   $('next').textContent = last ? 'See results' : 'Next'
   show('reveal')
   rStage.render()
-  $('r-line').textContent = `You ${a.guess} · Truth ${a.truth} · ${offText(t.type, a.guess, a.truth)}`
-  $('r-pts').innerHTML = `+${a.points}<small>/ 100${crowd ? ` · crowd ${crowd.points}` : ''}</small>`
+  $('r-line').textContent =
+    `You ${a.guess} · Truth ${a.truth} · ${offText(t.type, a.guess, a.truth)}`
+  $('r-pts').innerHTML =
+    `+${a.points}<small>/ 100${crowd ? ` · crowd ${crowd.points}` : ''}</small>`
   $('r-nline').innerHTML =
     nlineSVG(t, a.truth, a.guess, crowd) +
     (crowd
@@ -410,12 +431,14 @@ function renderResult(): void {
     withCrowd.length === st.tasks.length
       ? crowds.reduce((s, c) => s + (c?.points ?? 0), 0)
       : null
-  const beat = withCrowd.filter(i => (answers[i]?.points ?? 0) > (crowds[i]?.points ?? 0)).length
+  const beat = withCrowd.filter(
+    i => (answers[i]?.points ?? 0) > (crowds[i]?.points ?? 0),
+  ).length
   $('res-title').textContent = `Ballpark #${st.dayNo} · day result`
   $('res-pct').innerHTML =
     st.me.percentile !== null
       ? `Sharper than <span class="pn">${pct(st.me.percentile)}%</span> of players today`
-      : "You’re the first to finish today"
+      : 'You’re the first to finish today'
   $('res-score').textContent = String(total)
   $('res-stamp').innerHTML =
     crowdTotal === null
@@ -435,11 +458,14 @@ function renderResult(): void {
       const a = answers[i] as Answer
       const c = crowds[i]
       const b = st.me.bias.find(x => x.type === t.type)
-      const tick = c && a.points > c.points ? '<span class="tk" title="beat the crowd">&#10003;</span> ' : ''
-      return `<div class="row" role="row"><span class="lab">${LABEL[t.type]}</span><span><b>${a.points}</b> ${c ? `<span class="cr">${tick}crowd ${c.points}</span>` : ''}</span><span class="bias">${b ? `${biasBar(biasFrac(t.type, b.bias))}<span>${esc(biasText(t.type, b.bias))}</span>` : '<span class="cr">&ndash;</span>'}</span></div>`
+      const tick =
+        c && a.points > c.points
+          ? '<span class="tk" title="beat the crowd">&#10003;</span> '
+          : ''
+      return `<div class="row"><span class="lab">${LABEL[t.type]}</span><span><b>${a.points}</b> ${c ? `<span class="cr">${tick}crowd ${c.points}</span>` : ''}</span><span class="bias">${b ? `${biasBar(biasFrac(t.type, b.bias))}<span>${esc(biasText(t.type, b.bias))}</span>` : '<span class="cr">&ndash;</span>'}</span></div>`
     })
     .join('')
-  $('res-rows').parentElement?.setAttribute('aria-busy', 'false')
+
   $('share-text').textContent =
     `Ballpark #${st.dayNo} · ${total}/500${crowdTotal === null ? '' : ` · beat the crowd ${beat}/${st.tasks.length}`} · streak ${st.me.streak}`
   const share = $('share') as HTMLButtonElement

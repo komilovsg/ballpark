@@ -1,7 +1,7 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
   "css": {"formatter": {"enabled": true, "quoteStyle": "single"}},
-  "files": {"includes": ["**", "!dist/", "!public/*.js*", "!prototype/"]},
+  "files": {"includes": ["**", "!dist/", "!public/*.js*", "!prototype"]},
   "formatter": {
     "bracketSpacing": false,
     "enabled": true,

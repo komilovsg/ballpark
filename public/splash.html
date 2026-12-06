@@ -14,47 +14,114 @@
       border: 0;
       background: none;
     }
-    #card { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
-    #card .hero { flex: 1 1 60px; min-height: 48px; max-height: 190px; }
-    #card h1 { font-size: clamp(34px, 9vw, 52px); }
-    #card .rule { font-size: 17px; }
-    #card .facts { padding: 5px 0; }
-    #card .btn.primary { flex: none; }
-    .col { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
-    @media (min-aspect-ratio: 5/4) {
-      #card { flex-direction: row; align-items: stretch; gap: 18px; }
-      #card .hero { flex: 0 0 42%; max-height: none; height: auto; align-self: center; }
-      #card .col { flex: 1; justify-content: center; }
-      #card h1 { font-size: clamp(32px, 6vw, 52px); }
-      #card .rule { font-size: 16px; max-width: none; }
+    #card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    #card .hero {
+      flex: 1 1 60px;
+      min-height: 48px;
+      max-height: 190px;
+    }
+    #card h1 {
+      font-size: clamp(34px, 9vw, 52px);
+    }
+    #card .rule {
+      font-size: 17px;
+    }
+    #card .facts {
+      padding: 5px 0;
+    }
+    #card .btn.primary {
+      flex: none;
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+      min-width: 0;
+    }
+    @media (min-aspect-ratio: 5 / 4) {
+      #card {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 18px;
+      }
+      #card .hero {
+        flex: 0 0 42%;
+        max-height: none;
+        height: auto;
+        align-self: center;
+      }
+      #card .col {
+        flex: 1;
+        justify-content: center;
+      }
+      #card h1 {
+        font-size: clamp(32px, 6vw, 52px);
+      }
+      #card .rule {
+        font-size: 16px;
+        max-width: none;
+      }
     }
     @media (max-height: 360px) {
-      #app { padding: 8px 14px; }
-      #card .rule { font-size: 15px; }
-      #card .facts dd, #card .facts { font-size: 13px; }
-      #card .btn.primary { min-height: 46px; font-size: 16px; }
+      #app {
+        padding: 8px 14px;
+      }
+      #card .rule {
+        font-size: 15px;
+      }
+      #card .facts dd,
+      #card .facts {
+        font-size: 13px;
+      }
+      #card .btn.primary {
+        min-height: 46px;
+        font-size: 16px;
+      }
     }
     </style>
   </head>
   <body>
     <div id="app">
       <div id="live" class="sr" aria-live="polite"></div>
-      <div class="state" id="load" role="status"><div class="spin" aria-hidden="true"></div><p>Sharpening pencils&hellip;</p></div>
+      <div class="state" id="load" role="status">
+        <div class="spin" aria-hidden="true"></div>
+        <p>Sharpening pencils&hellip;</p>
+      </div>
       <div class="state" id="fail" hidden>
         <p role="alert">Couldn't load Ballpark.</p>
-        <button class="btn" id="retry">Try again</button>
+        <button type="button" class="btn" id="retry">Try again</button>
       </div>
       <section id="card" aria-labelledby="card-title" hidden>
-        <svg class="hero" id="hero" viewBox="0 0 320 128" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg
+          class="hero"
+          id="hero"
+          viewBox="0 0 320 128"
+          aria-hidden="true"
+          preserveAspectRatio="xMidYMid meet"
+        ></svg>
         <div class="col">
-          <div class="meta-row"><span class="tag">Daily estimation</span><span id="card-date"></span></div>
+          <div class="meta-row">
+            <span class="tag">Daily estimation</span
+            ><span id="card-date"></span>
+          </div>
           <h1 id="card-title">Ballpark<span class="no" id="card-no"></span></h1>
           <p class="rule">Five quick guesses. Can you beat the crowd?</p>
           <dl class="facts">
-            <dt>Today</dt><dd id="card-played"></dd>
-            <dt id="y-dt">Yesterday</dt><dd id="card-yday"></dd>
+            <dt>Today</dt>
+            <dd id="card-played"></dd>
+            <dt id="y-dt">Yesterday</dt>
+            <dd id="card-yday"></dd>
           </dl>
-          <button class="btn primary" id="play">Play today's five</button>
+          <button type="button" class="btn primary" id="play">
+            Play today's five
+          </button>
         </div>
       </section>
     </div>

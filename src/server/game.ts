@@ -309,7 +309,7 @@ export async function makeGuess(
 
 export type CloseSource = 'cron' | 'manual'
 export type CloseOutcome =
-  | {closed: true; result: DayResult; postId?: string}
+  | {closed: true; result: DayResult; postId?: `t3_${string}`}
   | {closed: false; reason: string}
 
 /** Build the frozen result of a day from its answers. */
@@ -398,7 +398,7 @@ export async function closeDay(
 
     const socialKey = Key.social(day, source)
     const done = await redis.hGetAll(socialKey)
-    let postId = done.post
+    let postId = done.post as `t3_${string}` | undefined
     if (!postId) {
       const post = await submit(
         dayTitle(result.dayNo + 1, result),

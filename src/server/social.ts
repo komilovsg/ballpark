@@ -84,7 +84,7 @@ export function postFirst(no: number): Promise<Post | undefined> {
 
 /** Sticky app comment under a post. True when it landed. */
 export async function summaryComment(
-  postId: string,
+  postId: `t3_${string}`,
   text: string,
 ): Promise<boolean> {
   const c = await attempt('summary comment', () =>
