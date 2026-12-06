@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    >
+    <title>Ballpark</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="bp.css">
+    <link rel="modulepreload" href="game.js">
+  </head>
+  <body data-screen="loading">
+    <div id="app">
+      <div id="live" class="sr" aria-live="polite"></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/>
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.4" result="h"/>
+            <feComposite in="SourceGraphic" in2="h" operator="in" result="s"/>
+            <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="1" seed="2" result="w"/>
+            <feDisplacementMap in="s" in2="w" scale="2.5"/>
+          </filter>
+        </defs>
+      </svg>
+
+      <section class="screen" id="s-loading" aria-label="Loading">
+        <div class="state"><div class="spin" aria-hidden="true"></div><p role="status">Sharpening pencils&hellip;</p></div>
+      </section>
+
+      <section class="screen" id="s-error" aria-labelledby="err-msg" hidden>
+        <div class="state">
+          <p id="err-msg" tabindex="-1" data-focus role="alert">Couldn't load today's five.</p>
+          <button class="btn primary" id="retry">Try again</button>
+        </div>
+      </section>
+
+      <section class="screen" id="s-morning" aria-labelledby="mo-title" hidden>
+        <div class="meta-row">
+          <button class="linkbtn" id="mo-back" style="margin-left:-4px" hidden>&larr; Back</button>
+          <span id="mo-date"></span>
+          <button class="linkbtn" id="mo-skip">Skip</button>
+        </div>
+        <h2 class="head2" id="mo-title" tabindex="-1" data-focus></h2>
+        <div class="legend" aria-hidden="true"><span class="k-t">&#9670; Truth</span><span class="k-c">&#9632; Crowd median</span><span class="k-y">&#9679; You</span></div>
+        <div class="mrows" id="mo-rows"></div>
+        <div class="top3" id="mo-top"></div>
+        <button class="btn primary" id="mo-go">Play today's five</button>
+      </section>
+
+      <section class="screen" id="s-task" aria-labelledby="t-prompt" hidden>
+        <ol class="pips" id="t-pips" aria-label="Progress"></ol>
+        <div class="prompt-row"><h2 id="t-prompt" tabindex="-1" data-focus></h2><span class="viewnote mono" id="t-note"></span></div>
+        <div class="timer" id="t-timer" aria-hidden="true"><i id="t-bar"></i></div>
+        <div class="stage"><canvas id="t-canvas" role="img" aria-label="Stimulus drawing for the current question"></canvas></div>
+        <div class="guess" id="t-guess" inert>
+          <div class="numrow">
+            <button class="step" id="g-minus" aria-label="Decrease by 1">&minus;</button>
+            <div class="numbox"><input id="g-num" type="text" inputmode="numeric" autocomplete="off" aria-label="Your guess"><span class="unit" id="g-unit"></span></div>
+            <button class="step" id="g-plus" aria-label="Increase by 1">+</button>
+          </div>
+          <div class="slidewrap"><input type="range" id="g-range" min="0" max="100" step="1" aria-label="Guess slider"></div>
+          <p class="err" id="t-err" role="alert" hidden></p>
+          <button class="btn primary" id="lock">Lock in</button>
+        </div>
+      </section>
+
+      <section class="screen" id="s-reveal" aria-label="Reveal" hidden>
+        <ol class="pips" id="r-pips" aria-label="Progress"></ol>
+        <div class="stage">
+          <canvas id="r-canvas" role="img" aria-label="The truth, revealed on the drawing"></canvas>
+        </div>
+        <div class="bigrow"><span class="big" id="r-count">0</span><span class="unit" id="r-unit"></span><div class="stamp" id="stamp" aria-hidden="true"></div></div>
+        <p class="summary fade" id="r-line" tabindex="-1" data-focus></p>
+        <div class="fade" id="r-nline"></div>
+        <div class="frow"><div class="pts fade" id="r-pts"></div><button class="btn primary" id="next">Next</button></div>
+      </section>
+
+      <section class="screen" id="s-result" aria-labelledby="res-title" hidden>
+        <div class="meta-row"><h2 id="res-title" tabindex="-1" data-focus style="font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)"></h2><span class="streak" id="res-streak"></span></div>
+        <p class="pct" id="res-pct"></p>
+        <div class="scorebar"><span class="score" id="res-score"></span><span class="of">/500</span><div class="resstamp" id="res-stamp"></div></div>
+        <p class="beat" id="res-beat"></p>
+        <div class="rows" role="table" aria-label="Per-task results">
+          <div class="rowh" role="row"><span>Task</span><span>Score</span><span>Your bias</span></div>
+          <div id="res-rows"></div>
+        </div>
+        <div class="share"><textarea id="share-text" readonly aria-label="Text to share as a comment"></textarea><button class="btn" id="share">Share result</button></div>
+        <p class="cd" aria-live="off">Next five in <span class="mono" id="cd">--:--:--</span> (00:00 UTC)</p>
+        <div class="linkrow"><button class="linkbtn" id="to-yday" hidden>Yesterday&rsquo;s crowd</button><button class="linkbtn" id="join" hidden></button></div>
+      </section>
+    </div>
+    <script src="game.js" type="module"></script>
+  </body>
+</html>
