@@ -253,11 +253,11 @@ body[data-screen=card] #foot,body[data-screen=result] #foot,body[data-screen=mor
 
   var TYPES = ['count', 'share', 'angle', 'length', 'area'];
   var META = {
-    count:  { label: 'Count',  unit: 'dots',    prompt: 'How many dots?',                     view: 4, max: 200, start: 80,  tol: 0.35, kind: 'rel' },
-    share:  { label: 'Share',  unit: '%',       prompt: 'How much is shaded?',                view: 6, max: 100, start: 50,  tol: 15,  kind: 'abs', suffix: 'pts' },
-    angle:  { label: 'Angle',  unit: '°',  prompt: 'How wide is the angle?',             view: 6, max: 180, start: 90,  tol: 25,  kind: 'abs', suffix: '°' },
-    length: { label: 'Length', unit: '%',       prompt: 'A is what % of B?',                  view: 6, max: 200, start: 100, tol: 0.35, kind: 'rel' },
-    area:   { label: 'Area',   unit: 'squares', prompt: 'How many small squares fit inside?', view: 6, max: 50,  start: 20,  tol: 0.35, kind: 'rel' }
+    count:  { label: 'Count',  unit: 'dots',    prompt: 'How many dots?',                     view: 4, max: 200, start: 80,  tol: 0.5, kind: 'rel' },
+    share:  { label: 'Share',  unit: '%',       prompt: 'How much is shaded?',                view: 6, max: 100, start: 50,  tol: 20,  kind: 'abs', suffix: 'pts' },
+    angle:  { label: 'Angle',  unit: '°',  prompt: 'How wide is the angle?',             view: 6, max: 180, start: 90,  tol: 35,  kind: 'abs', suffix: '°' },
+    length: { label: 'Length', unit: '%',       prompt: 'A is what % of B?',                  view: 6, max: 200, start: 100, tol: 0.5, kind: 'rel' },
+    area:   { label: 'Area',   unit: 'squares', prompt: 'How many small squares fit inside?', view: 6, max: 50,  start: 20,  tol: 0.5, kind: 'rel' }
   };
   var PI2 = Math.PI * 2;
   var EPOCH = Date.UTC(2026, 10, 26); // Ballpark #1
@@ -410,7 +410,7 @@ body[data-screen=card] #foot,body[data-screen=result] #foot,body[data-screen=mor
 
   /* ---------- scoring ---------- */
   function errOf(t, gs) { return t.kind === 'rel' ? Math.abs(gs - t.truth) / t.truth : Math.abs(gs - t.truth); }
-  function score(t, gs) { var k = Math.max(0, 1 - errOf(t, gs) / t.tol); return Math.round(100 * k * k); }
+  function score(t, gs) { var k = Math.max(0, 1 - errOf(t, gs) / t.tol); return Math.round(100 * Math.pow(k, 1.5)); }
   function signedErr(t, gs) { return t.kind === 'rel' ? 100 * (gs - t.truth) / t.truth : gs - t.truth; }
   function offText(t, gs) {
     var e = errOf(t, gs);
@@ -554,7 +554,7 @@ body[data-screen=card] #foot,body[data-screen=result] #foot,body[data-screen=mor
       var edge = t.kind === 'rel' ? t.truth * (1 + t.tol) : t.truth + t.tol;
       ok(score(t, edge) === 0, 'error at tolerance scores 0');
       var half = t.kind === 'rel' ? t.truth * (1 + t.tol / 2) : t.truth + t.tol / 2;
-      ok(score(t, half) === 25, 'half tolerance scores 25 (squared falloff)');
+      ok(score(t, half) === 35, 'half tolerance scores 35 (1.5-power falloff)');
       ok(verdict(t, t.truth) === 'ON THE NOSE' && verdict(t, edge) === 'WAY OFF', 'verdict bands');
       [0, 1, t.truth, t.truth * 3, t.max, -5, 1e6].forEach(function (x) { var s = score(t, x); ok(s >= 0 && s <= 100 && s === Math.floor(s), 'score 0..100'); });
     });

@@ -24,16 +24,16 @@ function render(s: StateRsp): void {
   $('card-date').textContent = `${fmtDate(s.day)} · UTC`
   $('card-played').innerHTML =
     s.playersToday > 0
-      ? `<b>${s.playersToday}</b> played today`
-      : 'Be the first to play today'
+      ? `<b>${s.playersToday}</b> ${s.playersToday === 1 ? 'player' : 'players'}`
+      : 'Be the first today'
   const y = s.result
   $('y-dt').hidden = !y
   $('card-yday').hidden = !y
   if (y) {
     $('card-yday').innerHTML =
       y.crowdError !== null
-        ? `Yesterday the crowd was <b>${err1(y.crowdError)}%</b> off`
-        : `Yesterday <b>${y.players}</b> played`
+        ? `the crowd was <b>${err1(y.crowdError)}%</b> off`
+        : `<b>${y.players}</b> ${y.players === 1 ? 'player' : 'players'}`
   }
   const play = $('play')
   play.textContent =

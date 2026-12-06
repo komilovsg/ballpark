@@ -35,11 +35,11 @@ export const TYPES: readonly TaskType[] = [
 
 /** Tolerance at which a guess scores zero: relative for rel types, absolute otherwise. */
 const TOL: {[t in TaskType]: {tol: number; rel: boolean}} = {
-  count: {tol: 0.35, rel: true},
-  share: {tol: 15, rel: false},
-  angle: {tol: 25, rel: false},
-  length: {tol: 0.35, rel: true},
-  area: {tol: 0.35, rel: true},
+  count: {tol: 0.5, rel: true},
+  share: {tol: 20, rel: false},
+  angle: {tol: 35, rel: false},
+  length: {tol: 0.5, rel: true},
+  area: {tol: 0.5, rel: true},
 }
 
 type Meta = {unit: string; prompt: string; max: number; showFor: number}
@@ -350,11 +350,11 @@ function errorOf(task: Task, guess: number, truth: number): number {
   return TOL[task.type].rel ? e / truth : e
 }
 
-/** 0..100: 100 at the truth, 0 at the tolerance, squared falloff between. */
+/** 0..100: 100 at the truth, 0 at the tolerance, 1.5-power falloff between. */
 export function scoreOf(task: Task, guess: number): number {
   const truth = truthOf(task)
   const k = Math.max(0, 1 - errorOf(task, guess, truth) / TOL[task.type].tol)
-  return Math.round(100 * k * k)
+  return Math.round(100 * k ** 1.5)
 }
 
 /** Guess minus truth: relative (0.12 = 12% over) for count/length/area, absolute for share and angle. */

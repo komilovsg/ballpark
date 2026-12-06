@@ -447,7 +447,7 @@ function renderResult(): void {
         ? stampSVG('BEAT THE CROWD')
         : total === crowdTotal
           ? 'You tied the crowd'
-          : `The crowd edged you by ${crowdTotal - total}`
+          : `The crowd edged you by ${crowdTotal - total} ${crowdTotal - total === 1 ? 'point' : 'points'}`
   $('res-streak').textContent = `Streak ${st.me.streak}`
   $('res-beat').textContent = withCrowd.length
     ? `Beat the crowd on ${beat} of ${withCrowd.length} tasks${beat ? '' : ' (a rare feat)'}`

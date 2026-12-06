@@ -50,6 +50,7 @@ body {
   padding: max(10px, env(safe-area-inset-top)) 16px 0;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 @media (min-width: 600px) {
   #app {
@@ -443,7 +444,10 @@ input[type='range']::-moz-range-thumb {
   margin-left: 4px;
 }
 .frow .btn {
-  flex: 0 0 52%;
+  flex: 0 0 44%;
+}
+.pts {
+  white-space: nowrap;
 }
 .stamp {
   margin-left: auto;
@@ -503,6 +507,7 @@ input[type='range']::-moz-range-thumb {
   font: 600 13px / 1.25 var(--sans);
   color: var(--muted);
   text-align: right;
+  text-wrap: balance;
 }
 .row .tk {
   color: var(--vermd);
@@ -554,6 +559,7 @@ input[type='range']::-moz-range-thumb {
   font-weight: 650;
 }
 .bias {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -648,8 +654,8 @@ input[type='range']::-moz-range-thumb {
   min-width: 0;
 }
 .top3 small {
-  font: 600 9px var(--mono);
-  letter-spacing: 0.08em;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -810,5 +816,19 @@ input[type='range']::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .spin {
     animation-duration: 2.4s;
+  }
+}
+@media (min-height: 700px) {
+  #s-result {
+    gap: 18px;
+  }
+  #s-result .row {
+    min-height: clamp(29px, 6.6vh, 54px);
+  }
+  .mrow {
+    height: clamp(46px, 10vh, 92px);
+  }
+  .mrow svg {
+    height: clamp(38px, 8vh, 76px);
   }
 }

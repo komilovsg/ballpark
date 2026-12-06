@@ -70,7 +70,13 @@ export function verdict(points: number): string {
 export function biasText(t: TaskType, v: number): string {
   const n = Math.round(isRel(t) ? v * 100 : v)
   if (n === 0) return 'spot on'
-  const unit = isRel(t) ? '%' : t === 'share' ? ' pts' : '°'
+  const unit = isRel(t)
+    ? '%'
+    : t === 'share'
+      ? Math.abs(n) === 1
+        ? ' pt'
+        : ' pts'
+      : '°'
   return `${n > 0 ? 'over' : 'under'} by ${Math.abs(n)}${unit}`
 }
 

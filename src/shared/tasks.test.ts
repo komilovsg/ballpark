@@ -28,7 +28,7 @@ function allTasks(): {day: string; tasks: Task[]}[] {
 
 const edgeGuess = (t: Task, truth: number, frac: number): number => {
   const rel = t.type === 'count' || t.type === 'length' || t.type === 'area'
-  const tol = rel ? 0.35 : t.type === 'share' ? 15 : 25
+  const tol = rel ? 0.5 : t.type === 'share' ? 20 : 35
   return rel ? truth * (1 + tol * frac) : truth + tol * frac
 }
 
@@ -116,7 +116,7 @@ test('score bounds and monotonicity', () => {
     for (const t of tasks) {
       const truth = truthOf(t)
       assert.equal(scoreOf(t, edgeGuess(t, truth, 1)), 0)
-      assert.equal(scoreOf(t, edgeGuess(t, truth, 0.5)), 25)
+      assert.equal(scoreOf(t, edgeGuess(t, truth, 0.5)), 35)
       assert.equal(scoreOf(t, edgeGuess(t, truth, 5)), 0)
       let prev = 101
       for (let g = truth; g <= t.max; g++) {
@@ -187,4 +187,18 @@ test('scoring and truths match the prototype core', () => {
     Array.from(BP.histogram([1, 4, 4, 9], 0, 10, 24)),
     histogram([1, 4, 4, 9], 0, 10, 24),
   )
+})
+
+test('scoring is forgiving: small misses keep most points', () => {
+  const t = (type: TaskType) =>
+    tasksFor('2026-12-08').find(x => x.type === type) as Task
+  const share = t('share')
+  const truth = truthOf(share)
+  assert.equal(scoreOf(share, truth + 2), 85)
+  assert.equal(scoreOf(share, truth - 2), 85)
+  assert.equal(scoreOf(share, truth + 20), 0)
+  const angle = t('angle')
+  assert.equal(scoreOf(angle, truthOf(angle) + 10) > 50, true)
+  const count = t('count')
+  assert.equal(scoreOf(count, Math.round(truthOf(count) * 1.1)) > 60, true)
 })

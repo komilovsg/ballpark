@@ -1,0 +1,441 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="1200"
+  height="420"
+  viewBox="0 0 1200 420"
+  role="img"
+  aria-labelledby="t d"
+>
+  <title id="t">Ballpark</title>
+  <desc id="d">
+    Ballpark: five quick guesses a day, then see how you did against the crowd.
+    A drafting-table sheet with a protractor, a ruler and a scatter of dots.
+  </desc>
+  <defs>
+    <pattern id="g1" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path
+        d="M16 0H0V16"
+        fill="none"
+        stroke="#1b2a4a"
+        stroke-opacity=".08"
+        stroke-width="1"
+      />
+    </pattern>
+    <pattern id="g2" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path
+        d="M80 0H0V80"
+        fill="none"
+        stroke="#1b2a4a"
+        stroke-opacity=".16"
+        stroke-width="1"
+      />
+    </pattern>
+    <clipPath id="sheet"><rect width="1200" height="420" rx="22" /></clipPath>
+  </defs>
+  <g clip-path="url(#sheet)">
+    <rect width="1200" height="420" fill="#f3ead6" />
+    <rect width="1200" height="420" fill="url(#g1)" />
+    <rect width="1200" height="420" fill="url(#g2)" />
+    <g id="ruler">
+      <rect
+        x="0"
+        y="352"
+        width="1200"
+        height="68"
+        fill="#fbf6ea"
+        stroke="#1b2a4a"
+        stroke-width="2"
+      />
+      <path d="M0 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M10 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M20 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M30 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M40 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M50 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M60 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M70 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M80 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M90 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M100 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M110 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M120 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M130 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M140 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M150 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M160 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M170 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M180 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M190 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M200 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M210 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M220 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M230 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M240 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M250 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M260 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M270 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M280 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M290 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M300 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M310 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M320 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M330 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M340 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M350 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M360 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M370 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M380 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M390 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M400 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M410 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M420 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M430 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M440 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M450 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M460 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M470 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M480 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M490 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M500 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M510 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M520 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M530 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M540 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M550 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M560 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M570 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M580 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M590 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M600 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M610 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M620 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M630 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M640 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M650 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M660 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M670 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M680 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M690 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M700 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M710 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M720 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M730 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M740 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M750 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M760 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M770 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M780 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M790 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M800 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M810 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M820 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M830 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M840 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M850 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M860 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M870 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M880 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M890 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M900 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M910 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M920 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M930 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M940 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M950 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M960 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M970 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M980 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M990 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1000 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M1010 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1020 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1030 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1040 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1050 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1060 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1070 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1080 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1090 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1100 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M1110 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1120 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1130 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1140 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1150 352 v14" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1160 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1170 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1180 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1190 352 v8" stroke="#1b2a4a" stroke-width="1.5" />
+      <path d="M1200 352 v22" stroke="#1b2a4a" stroke-width="2" />
+      <text
+        x="200"
+        y="402"
+        text-anchor="middle"
+        font-family="ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace"
+        font-size="20"
+        font-weight="700"
+        fill="#1b2a4a"
+      >
+        20
+      </text>
+      <text
+        x="400"
+        y="402"
+        text-anchor="middle"
+        font-family="ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace"
+        font-size="20"
+        font-weight="700"
+        fill="#1b2a4a"
+      >
+        40
+      </text>
+      <text
+        x="600"
+        y="402"
+        text-anchor="middle"
+        font-family="ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace"
+        font-size="20"
+        font-weight="700"
+        fill="#1b2a4a"
+      >
+        60
+      </text>
+      <text
+        x="800"
+        y="402"
+        text-anchor="middle"
+        font-family="ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace"
+        font-size="20"
+        font-weight="700"
+        fill="#1b2a4a"
+      >
+        80
+      </text>
+      <text
+        x="1000"
+        y="402"
+        text-anchor="middle"
+        font-family="ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace"
+        font-size="20"
+        font-weight="700"
+        fill="#1b2a4a"
+      >
+        100
+      </text>
+    </g>
+    <g id="title-block">
+      <text
+        x="64"
+        y="76"
+        font-family="ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace"
+        font-size="21"
+        font-weight="700"
+        letter-spacing="3"
+        textLength="468"
+        lengthAdjust="spacing"
+        fill="#4a4f57"
+      >
+        DAILY ESTIMATION GAME · REDDIT
+      </text>
+      <text
+        x="60"
+        y="206"
+        font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif"
+        font-size="136"
+        font-weight="700"
+        letter-spacing="-3"
+        textLength="512"
+        lengthAdjust="spacingAndGlyphs"
+        fill="#1b2a4a"
+      >
+        Ballpark
+      </text>
+      <text
+        x="64"
+        y="268"
+        font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif"
+        font-size="40"
+        font-style="italic"
+        textLength="304"
+        lengthAdjust="spacingAndGlyphs"
+        fill="#1b2a4a"
+      >
+        Five quick guesses.
+      </text>
+      <text
+        x="64"
+        y="316"
+        font-family="'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif"
+        font-size="40"
+        font-style="italic"
+        textLength="398"
+        lengthAdjust="spacingAndGlyphs"
+        fill="#b8351b"
+      >
+        Can you beat the crowd?
+      </text>
+    </g>
+    <g id="protractor">
+      <path
+        d="M725 330 A205 205 0 0 1 1135 330 Z"
+        fill="#fbf6ea"
+        fill-opacity=".7"
+        stroke="#1b2a4a"
+        stroke-width="3"
+      />
+      <path
+        d="M810 330 A120 120 0 0 1 1050 330"
+        fill="none"
+        stroke="#1b2a4a"
+        stroke-opacity=".45"
+        stroke-width="1.5"
+      />
+      <path d="M1135.0 330.0 L1113.0 330.0" stroke="#1b2a4a" stroke-width="2" />
+      <path
+        d="M1134.2 312.1 L1122.3 313.2"
+        stroke="#1b2a4a"
+        stroke-width="1.2"
+      />
+      <path d="M1131.9 294.4 L1110.2 298.2" stroke="#1b2a4a" stroke-width="2" />
+      <path
+        d="M1128.0 276.9 L1116.4 280.0"
+        stroke="#1b2a4a"
+        stroke-width="1.2"
+      />
+      <path d="M1122.6 259.9 L1102.0 267.4" stroke="#1b2a4a" stroke-width="2" />
+      <path
+        d="M1115.8 243.4 L1104.9 248.4"
+        stroke="#1b2a4a"
+        stroke-width="1.2"
+      />
+      <path d="M1107.5 227.5 L1088.5 238.5" stroke="#1b2a4a" stroke-width="2" />
+      <path
+        d="M1097.9 212.4 L1088.1 219.3"
+        stroke="#1b2a4a"
+        stroke-width="1.2"
+      />
+      <path d="M1087.0 198.2 L1070.2 212.4" stroke="#1b2a4a" stroke-width="2" />
+      <path
+        d="M1075.0 185.0 L1066.5 193.5"
+        stroke="#1b2a4a"
+        stroke-width="1.2"
+      />
+      <path d="M1061.8 173.0 L1047.6 189.8" stroke="#1b2a4a" stroke-width="2" />
+      <path
+        d="M1047.6 162.1 L1040.7 171.9"
+        stroke="#1b2a4a"
+        stroke-width="1.2"
+      />
+      <path d="M1032.5 152.5 L1021.5 171.5" stroke="#1b2a4a" stroke-width="2" />
+      <path
+        d="M1016.6 144.2 L1011.6 155.1"
+        stroke="#1b2a4a"
+        stroke-width="1.2"
+      />
+      <path d="M1000.1 137.4 L992.6 158.0" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M983.1 132.0 L980.0 143.6" stroke="#1b2a4a" stroke-width="1.2" />
+      <path d="M965.6 128.1 L961.8 149.8" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M947.9 125.8 L946.8 137.7" stroke="#1b2a4a" stroke-width="1.2" />
+      <path d="M930.0 125.0 L930.0 147.0" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M912.1 125.8 L913.2 137.7" stroke="#1b2a4a" stroke-width="1.2" />
+      <path d="M894.4 128.1 L898.2 149.8" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M876.9 132.0 L880.0 143.6" stroke="#1b2a4a" stroke-width="1.2" />
+      <path d="M859.9 137.4 L867.4 158.0" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M843.4 144.2 L848.4 155.1" stroke="#1b2a4a" stroke-width="1.2" />
+      <path d="M827.5 152.5 L838.5 171.5" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M812.4 162.1 L819.3 171.9" stroke="#1b2a4a" stroke-width="1.2" />
+      <path d="M798.2 173.0 L812.4 189.8" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M785.0 185.0 L793.5 193.5" stroke="#1b2a4a" stroke-width="1.2" />
+      <path d="M773.0 198.2 L789.8 212.4" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M762.1 212.4 L771.9 219.3" stroke="#1b2a4a" stroke-width="1.2" />
+      <path d="M752.5 227.5 L771.5 238.5" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M744.2 243.4 L755.1 248.4" stroke="#1b2a4a" stroke-width="1.2" />
+      <path d="M737.4 259.9 L758.0 267.4" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M732.0 276.9 L743.6 280.0" stroke="#1b2a4a" stroke-width="1.2" />
+      <path d="M728.1 294.4 L749.8 298.2" stroke="#1b2a4a" stroke-width="2" />
+      <path d="M725.8 312.1 L737.7 313.2" stroke="#1b2a4a" stroke-width="1.2" />
+      <path d="M725.0 330.0 L747.0 330.0" stroke="#1b2a4a" stroke-width="2" />
+      <path
+        d="M930 330 L1050.0 330.0 A120 120 0 0 0 903.0 213.1 Z"
+        fill="#d9482b"
+        fill-opacity=".2"
+      />
+      <circle cx="949.1" cy="295.3" r="5.5" fill="#1b2a4a" />
+      <circle cx="917.7" cy="303.3" r="5.5" fill="#1b2a4a" />
+      <circle cx="923.1" cy="262.8" r="5.5" fill="#1b2a4a" />
+      <circle cx="1012.0" cy="304.1" r="5.5" fill="#1b2a4a" />
+      <circle cx="957.3" cy="205.5" r="5.5" fill="#1b2a4a" />
+      <circle cx="878.9" cy="196.2" r="5.5" fill="#1b2a4a" />
+      <circle cx="880.7" cy="300.1" r="5.5" fill="#1b2a4a" />
+      <circle cx="995.7" cy="222.4" r="5.5" fill="#1b2a4a" />
+      <circle cx="1005.7" cy="271.6" r="5.5" fill="#1b2a4a" />
+      <circle cx="974.5" cy="315.7" r="5.5" fill="#1b2a4a" />
+      <circle cx="892.7" cy="264.3" r="5.5" fill="#1b2a4a" />
+      <circle cx="978.8" cy="247.2" r="5.5" fill="#1b2a4a" />
+      <circle cx="847.2" cy="256.2" r="5.5" fill="#1b2a4a" />
+      <circle cx="920.4" cy="196.6" r="5.5" fill="#1b2a4a" />
+      <circle cx="811.9" cy="249.6" r="5.5" fill="#1b2a4a" />
+      <circle cx="1044.2" cy="293.6" r="5.5" fill="#1b2a4a" />
+      <circle cx="824.3" cy="300.3" r="5.5" fill="#1b2a4a" />
+      <circle cx="925.6" cy="229.8" r="5.5" fill="#1b2a4a" />
+      <circle cx="789.1" cy="283.3" r="5.5" fill="#1b2a4a" />
+      <circle cx="1038.1" cy="262.5" r="5.5" fill="#1b2a4a" />
+      <circle cx="1033.4" cy="230.1" r="5.5" fill="#1b2a4a" />
+      <circle cx="852.2" cy="220.6" r="5.5" fill="#1b2a4a" />
+      <circle cx="891.7" cy="228.5" r="5.5" fill="#1b2a4a" />
+      <circle cx="1074.6" cy="295.3" r="5.5" fill="#1b2a4a" />
+      <circle cx="986.4" cy="192.3" r="5.5" fill="#1b2a4a" />
+      <circle cx="976.8" cy="280.1" r="5.5" fill="#1b2a4a" />
+      <path
+        d="M930 330 L882.5 124.4"
+        stroke="#d9482b"
+        stroke-width="4"
+        stroke-linecap="round"
+      />
+      <path
+        d="M900 330 H1169"
+        stroke="#d9482b"
+        stroke-width="4"
+        stroke-linecap="round"
+      />
+      <circle cx="930" cy="330" r="8" fill="#d9482b" />
+      <circle cx="936.0" cy="159.1" r="10" fill="#0b6e99" />
+      <rect x="840.7" y="170.0" width="18" height="18" fill="#4a4f57" />
+      <path d="M891.5 149.4 l13 14 l-13 14 l-13 -14z" fill="#d9482b" />
+    </g>
+    <g id="stamp" transform="translate(1030 70) rotate(-6)" opacity=".95">
+      <rect
+        x="-112"
+        y="-34"
+        width="224"
+        height="68"
+        rx="8"
+        fill="#f3ead6"
+        fill-opacity=".85"
+        stroke="#b8351b"
+        stroke-width="4"
+      />
+      <rect
+        x="-103"
+        y="-25"
+        width="206"
+        height="50"
+        rx="4"
+        fill="none"
+        stroke="#b8351b"
+        stroke-width="1.6"
+      />
+      <text
+        x="0"
+        y="9"
+        text-anchor="middle"
+        font-family="Arial Black,Impact,Helvetica Neue,Arial,sans-serif"
+        font-weight="900"
+        font-size="27"
+        fill="#b8351b"
+      >
+        ON THE NOSE
+      </text>
+    </g>
+  </g>
+</svg>
