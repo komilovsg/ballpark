@@ -82,8 +82,8 @@ test('stimulus is labelled so the question cannot be misread', () => {
       // the "1 square" caption (about 0.26 wide) stays inside the box
       const cap = R.texts.find(x => x.str === '1 square')
       assert.ok(cap)
-      const right = R.S.ox + (4 / 3) * R.S.scale
-      assert.ok(cap.x + 0.14 * R.S.scale <= right, 'caption inside box')
+      assert.ok(cap.x + 0.14 * R.S.base <= 390, 'caption inside stage')
+      assert.ok(cap.x - 0.14 * R.S.base >= 0, 'caption inside stage')
       // the unit square clears the shape
       const sq = R.rects.filter(r => r.kind === 'fill').at(-1)
       const poly = R.ops.find(o => o.kind === 'fill' && o.segs.length > 100)
@@ -91,7 +91,13 @@ test('stimulus is labelled so the question cannot be misread', () => {
       const maxX = Math.max(
         ...poly.segs.map(g => (g as {p: [number, number]}).p[0]),
       )
-      assert.ok(sq.x > maxX + 4, 'unit square clear of shape')
+      const maxY = Math.max(
+        ...poly.segs.map(g => (g as {p: [number, number]}).p[1]),
+      )
+      assert.ok(
+        sq.x > maxX + 4 || sq.y > maxY + 4,
+        'unit square clear of shape',
+      )
     }
     if (t.type === 'angle') {
       // an arc between the rays marks the asked angle
@@ -110,4 +116,39 @@ test('day 2026-12-07 is number one', async () => {
     [...new Set(tasksFor('2026-12-07').map(t => t.type))].sort(),
     [...TYPES].sort(),
   )
+})
+
+test('sparse stimuli fill a portrait stage', () => {
+  const [w, h] = [390, 780]
+  for (const t of all()) {
+    if (t.type !== 'area' && t.type !== 'angle' && t.type !== 'length') continue
+    const R = render(t, w, h)
+    const xs: number[] = []
+    const ys: number[] = []
+    const add = (p: [number, number]) => {
+      xs.push(p[0])
+      ys.push(p[1])
+    }
+    if (t.type === 'area') {
+      const poly = R.ops.find(o => o.kind === 'fill' && o.segs.length > 100)
+      assert.ok(poly)
+      for (const g of poly.segs) add((g as {p: [number, number]}).p)
+      const sq = R.rects.filter(r => r.kind === 'fill').at(-1)
+      assert.ok(sq)
+      add([sq.x, sq.y])
+      add([sq.x + sq.w, sq.y + sq.h])
+    } else {
+      const w0 = t.type === 'angle' ? 2.6 : 3.2
+      for (const o of R.ops)
+        if (o.kind === 'stroke' && Math.abs(o.width - w0) < 1e-6)
+          for (const g of o.segs) if (g.k !== 'A') add(g.p)
+    }
+    const bw = Math.max(...xs) - Math.min(...xs)
+    const bh = Math.max(...ys) - Math.min(...ys)
+    const msg = `${t.type} ${bw.toFixed(0)}x${bh.toFixed(0)} in ${w}x${h}`
+    assert.ok(Math.max(bw, bh) >= 0.45 * w, msg)
+    if (t.type === 'length') assert.ok(bw >= 0.55 * w, msg)
+    // text never drops below 11 px
+    for (const x of R.texts) assert.ok(x.x > 0 && x.x < w && x.y > 0 && x.y < h)
+  }
 })

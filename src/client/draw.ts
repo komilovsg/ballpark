@@ -52,6 +52,62 @@ export function boxFit(
 type Mode = 'stim' | 'hidden' | 'reveal'
 type Ctx = CanvasRenderingContext2D
 
+/** Unit-space rectangle plus text labels (centre in unit space, size in screen px). */
+type Extent = {
+  pts: [number, number][]
+  labels: {x: number; y: number; w: number; h: number}[]
+}
+const FIT_MARGIN = 24
+const FIT_MAX = 4
+
+/** Fit-to-bounds for the sparse stimuli: one uniform scale + shift that fills the stage. */
+function fitExtent(
+  e: Extent,
+  w: number,
+  h: number,
+  base: number,
+): {scale: number; ox: number; oy: number} {
+  let scale = base
+  let b = {x0: 0, y0: 0, x1: 1, y1: 1}
+  for (let it = 0; it < 6; it++) {
+    const xs = e.pts.map(q => q[0])
+    const ys = e.pts.map(q => q[1])
+    let x0 = Math.min(...xs)
+    let x1 = Math.max(...xs)
+    let y0 = Math.min(...ys)
+    let y1 = Math.max(...ys)
+    for (const l of e.labels) {
+      x0 = Math.min(x0, l.x - l.w / 2 / scale)
+      x1 = Math.max(x1, l.x + l.w / 2 / scale)
+      y0 = Math.min(y0, l.y - l.h / 2 / scale)
+      y1 = Math.max(y1, l.y + l.h / 2 / scale)
+    }
+    b = {x0, y0, x1, y1}
+    const sw = (w - 2 * FIT_MARGIN) / Math.max(1e-6, x1 - x0)
+    const sh = (h - 2 * FIT_MARGIN) / Math.max(1e-6, y1 - y0)
+    const next = Math.min(sw, sh, base * FIT_MAX)
+    if (Math.abs(next - scale) < 0.01) {
+      scale = next
+      break
+    }
+    scale = next
+  }
+  return {
+    scale,
+    ox: (w - (b.x1 - b.x0) * scale) / 2 - b.x0 * scale,
+    oy: (h - (b.y1 - b.y0) * scale) / 2 - b.y0 * scale,
+  }
+}
+
+/** Label size in px: monospace/serif average glyph width times the character count. */
+const lab = (
+  x: number,
+  y: number,
+  str: string,
+  px: number,
+  k = 0.62,
+): Extent['labels'][number] => ({x, y, w: str.length * px * k + 6, h: px * 1.3})
+
 export class Stage {
   c: HTMLCanvasElement
   ctx: Ctx
@@ -60,8 +116,12 @@ export class Stage {
   p = 0
   dpr = 0
   scale = 1
+  /** Scale of the plain 4:3 box fit; font sizes follow it so text stays the same size when a stimulus is zoomed. */
+  base = 1
   ox = 0
   oy = 0
+  w = 0
+  h = 0
 
   constructor(canvas: HTMLCanvasElement) {
     this.c = canvas
@@ -82,10 +142,8 @@ export class Stage {
     this.dpr = dpr
     this.c.width = Math.round(w * dpr)
     this.c.height = Math.round(h * dpr)
-    const f = boxFit(w, h)
-    this.scale = f.scale
-    this.ox = f.ox
-    this.oy = f.oy
+    this.w = w
+    this.h = h
     this.render()
   }
 
@@ -96,6 +154,14 @@ export class Stage {
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.clearRect(0, 0, this.c.width, this.c.height)
     framePanel(c, this)
+    const f = boxFit(this.w, this.h)
+    this.base = f.scale
+    const ext =
+      this.task && this.mode !== 'hidden' ? extentOf(this, this.task) : null
+    const g = ext ? fitExtent(ext, this.w, this.h, f.scale) : f
+    this.scale = g.scale
+    this.ox = g.ox
+    this.oy = g.oy
     c.setTransform(
       d * this.scale,
       0,
@@ -206,7 +272,7 @@ function hiddenFace(c: Ctx, S: Stage): void {
     'Now, your guess',
     W / 2,
     0.45,
-    Math.max(14, S.scale * 0.075),
+    Math.max(14, S.base * 0.075),
     `italic 600 {px} ${SERIF}`,
     C.ink,
   )
@@ -216,10 +282,95 @@ function hiddenFace(c: Ctx, S: Stage): void {
     S.task?.prompt ?? '',
     W / 2,
     0.55,
-    Math.max(11, S.scale * 0.048),
+    Math.max(11, S.base * 0.048),
     `600 {px} ${SERIF}`,
     C.vermd,
   )
+}
+
+/**
+ * Where the unit square is drawn. It only has to clear the blob, so it sits right next to it
+ * (below on a portrait stage, to the right otherwise) instead of at the far edge of the 4:3 box.
+ */
+function squareAt(S: Stage, t: Task): [number, number] {
+  const P = t.params
+  const px = arr(P, 'px')
+  const py = arr(P, 'py')
+  if (!px.length || !S.w) return [num(P, 'sqx'), num(P, 'sqy')]
+  const s = Math.max(0.01, num(P, 's', 0.08))
+  const x0 = Math.min(...px)
+  const x1 = Math.max(...px)
+  const y0 = Math.min(...py)
+  const y1 = Math.max(...py)
+  if (S.h > S.w * 1.1) return [(x0 + x1) / 2 - s / 2, y1 + 0.08]
+  return [x1 + 0.07, (y0 + y1) / 2 - s / 2]
+}
+
+/** Unit-space extent of what a task draws (stimulus and reveal), or null to keep the plain 4:3 fit. */
+function extentOf(S: Stage, t: Task): Extent | null {
+  const P = t.params
+  const b = S.base
+  if (t.type === 'angle') {
+    const a0 = num(P, 'a1')
+    const a1 = num(P, 'a2')
+    const vx = num(P, 'vx', W / 2)
+    const vy = num(P, 'vy', 0.5)
+    const signed = ((((a1 - a0 + Math.PI) % TAU) + TAU) % TAU) - Math.PI
+    const pts: [number, number][] = [[vx, vy]]
+    for (const [a, l] of [
+      [a0, num(P, 'l1', 0.35)],
+      [a1, num(P, 'l2', 0.35)],
+    ] as [number, number][])
+      pts.push([vx + Math.cos(a) * l, vy + Math.sin(a) * l])
+    // protractor ticks and the sweeping ray on reveal
+    for (let i = 0; i <= 12; i++) {
+      const a = a0 + (signed * i) / 12
+      pts.push([vx + Math.cos(a) * 0.285, vy + Math.sin(a) * 0.285])
+    }
+    const mid = a0 + signed / 2
+    const px = Math.max(16, b * 0.07)
+    return {
+      pts,
+      labels: [
+        lab(vx + Math.cos(mid) * 0.16, vy + Math.sin(mid) * 0.16, '?', px),
+      ],
+    }
+  }
+  if (t.type === 'length') {
+    const A = segOf(P, 'a')
+    const B = segOf(P, 'b')
+    const topA = A.cy < B.cy
+    const pts: [number, number][] = []
+    for (const s of [A, B]) {
+      const q = segEnds(s)
+      pts.push([q[0], q[1]], [q[2], q[3]])
+    }
+    const fs = Math.max(14, b * 0.055)
+    const mono = Math.max(11, b * 0.04)
+    return {
+      pts,
+      labels: [
+        lab(A.cx, A.cy + (topA ? -0.09 : 0.09), 'short', fs),
+        lab(B.cx, B.cy + (topA ? 0.09 : -0.09), 'long', fs),
+        lab(B.cx, B.cy + (topA ? 0.15 : -0.15), 'long = 100%', mono),
+      ],
+    }
+  }
+  if (t.type === 'area') {
+    const px = arr(P, 'px')
+    const py = arr(P, 'py')
+    const s = Math.max(0.01, num(P, 's', 0.08))
+    const [sqx, sqy] = squareAt(S, t)
+    const pts: [number, number][] = px.map((x, i) => [x, at(py, i)])
+    pts.push([sqx, sqy], [sqx + s, sqy + s])
+    return {
+      pts,
+      labels: [
+        lab(sqx + s / 2, sqy + s + 0.05, '1 square', Math.max(11, b * 0.04)),
+      ],
+    }
+  }
+  return null
 }
 
 type DrawFn = (c: Ctx, S: Stage, t: Task, p: number) => void
@@ -445,7 +596,7 @@ function drawAngle(c: Ctx, S: Stage, t: Task, p: number): void {
       '?',
       vx + Math.cos(mid) * 0.16,
       vy + Math.sin(mid) * 0.16,
-      Math.max(16, S.scale * 0.07),
+      Math.max(16, S.base * 0.07),
       `italic 700 {px} ${SERIF}`,
       C.vermd,
       'center',
@@ -486,7 +637,7 @@ function drawAngle(c: Ctx, S: Stage, t: Task, p: number): void {
     c.stroke()
   }
   c.beginPath()
-  c.arc(vx, vy, 0.013, 0, TAU)
+  c.arc(vx, vy, lw(S, 4), 0, TAU)
   c.fillStyle = C.ink
   c.fill()
   c.lineCap = 'butt'
@@ -556,7 +707,7 @@ function drawLength(c: Ctx, S: Stage, t: Task, p: number): void {
     bar(e[0], e[1], s.ang, C.ink, 0.02)
     bar(e[2], e[3], s.ang, C.ink, 0.02)
   }
-  const fs = Math.max(14, S.scale * 0.055)
+  const fs = Math.max(14, S.base * 0.055)
   text(
     c,
     S,
@@ -581,7 +732,7 @@ function drawLength(c: Ctx, S: Stage, t: Task, p: number): void {
     'center',
     true,
   )
-  const mono = Math.max(11, S.scale * 0.04)
+  const mono = Math.max(11, S.base * 0.04)
   text(
     c,
     S,
@@ -675,8 +826,7 @@ function drawArea(c: Ctx, S: Stage, t: Task, p: number): void {
   const px = arr(P, 'px')
   const py = arr(P, 'py')
   const s = Math.max(0.01, num(P, 's', 0.08))
-  const sqx = num(P, 'sqx')
-  const sqy = num(P, 'sqy')
+  const [sqx, sqy] = squareAt(S, t)
   const blob = (): void => {
     c.beginPath()
     for (let i = 0; i < px.length; i++)
@@ -708,7 +858,7 @@ function drawArea(c: Ctx, S: Stage, t: Task, p: number): void {
           String(Math.round(cum)),
           cell.x + s / 2,
           cell.y + s / 2,
-          Math.max(9, S.scale * 0.032),
+          Math.min(16, Math.max(9, S.scale * 0.032)),
           `700 {px} ${MONO}`,
           C.vermd,
         )
@@ -731,7 +881,7 @@ function drawArea(c: Ctx, S: Stage, t: Task, p: number): void {
     '1',
     sqx + s / 2,
     sqy + s / 2,
-    Math.max(13, S.scale * 0.06),
+    Math.min(26, Math.max(13, S.scale * 0.06)),
     `italic 700 {px} ${SERIF}`,
     C.ink,
   )
@@ -741,7 +891,7 @@ function drawArea(c: Ctx, S: Stage, t: Task, p: number): void {
     '1 square',
     sqx + s / 2,
     sqy + s + 0.05,
-    Math.max(11, S.scale * 0.04),
+    Math.max(11, S.base * 0.04),
     `600 {px} ${MONO}`,
     C.ink,
   )

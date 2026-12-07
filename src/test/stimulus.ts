@@ -191,8 +191,7 @@ export type Measured = {value: number; detail: string}
 /** What the stimulus actually shows, measured from the drawn geometry. */
 export function measure(task: Task, w = 390, h = 292): Measured {
   const R = render(task, w, h)
-  const S = R.scale
-  const box = {x: R.S.ox, y: R.S.oy, w: (4 / 3) * S, h: S}
+  const box = {x: 0, y: 0, w: R.S.w, h: R.S.h}
   const inside = (p: Pt, m = 0) =>
     p[0] >= box.x - m &&
     p[0] <= box.x + box.w + m &&
@@ -311,7 +310,10 @@ export function measureReveal(task: Task, w = 390, h = 292): number {
   if (task.type === 'angle') {
     const arc = R.ops.find(
       o =>
-        o.kind === 'stroke' && verm(o) && o.width === 4 && o.segs[0]?.k === 'A',
+        o.kind === 'stroke' &&
+        verm(o) &&
+        Math.abs(o.width - 4) < 1e-6 &&
+        o.segs[0]?.k === 'A',
     )
     const a = arc?.segs[0] as {a0: number; a1: number}
     return (Math.abs(a.a1 - a.a0) * 180) / Math.PI
@@ -322,7 +324,7 @@ export function measureReveal(task: Task, w = 390, h = 292): number {
         o.kind === 'stroke' &&
         verm(o) &&
         o.segs.length === 2 &&
-        o.width === 3.2,
+        Math.abs(o.width - 3.2) < 1e-6,
     )
     const len = (o: Op) => dist(pts(o)[0] as Pt, pts(o)[1] as Pt)
     // B is drawn first in the reveal, then A
