@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "ballpark-daily",
+  "name": "ballpark-game",
   "post": {
     "dir": "public",
     "entrypoints": {
@@ -56,6 +56,6 @@
     "dev": "npm run watch"
   },
   "dev": {
-    "subreddit": "ballpark_daily_dev"
+    "subreddit": "ballpark_game_dev"
   }
 }
