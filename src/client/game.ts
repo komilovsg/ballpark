@@ -233,9 +233,20 @@ function startTask(i: number): void {
     `Stimulus for task ${i + 1}: ${t.prompt}`,
   )
   announce(`Task ${i + 1} of ${st.tasks.length}. ${t.prompt}`)
+  cancelAnimationFrame(timerRaf)
+  const coach = $('t-coach')
+  coach.hidden = !needCoach()
+  if (coach.hidden) beginView(t)
+  else {
+    $('t-note').textContent = 'ready'
+    $('t-start').focus({preventScroll: true})
+  }
+}
+
+/** Start the viewing timer; the stimulus is already on screen. */
+function beginView(t: Task): void {
   const dur = t.showFor * 1000
   const t0 = performance.now()
-  cancelAnimationFrame(timerRaf)
   const tick = (now: number): void => {
     const left = Math.max(0, dur - (now - t0))
     $('t-bar').style.transform = `scaleX(${(left / dur).toFixed(4)})`
@@ -245,6 +256,17 @@ function startTask(i: number): void {
   }
   tick(t0)
 }
+
+/** First-ever task: a one-line coach mark, the timer waits for Start. */
+let coached = false
+const needCoach = (): boolean =>
+  !coached && (mock !== null ? mock === 'coach' : lsGet('coached') === null)
+$('t-start').addEventListener('click', () => {
+  coached = true
+  if (mock === null) lsSet('coached', '1')
+  $('t-coach').hidden = true
+  if (phase === 'view') beginView(curTask())
+})
 
 function endView(): void {
   phase = 'guess'
@@ -350,7 +372,7 @@ function startReveal(i: number, a: Answer, crowd: Crowd | null): void {
   rStage.p = 0
   $('r-count').textContent = '0'
   $('r-unit').textContent =
-    t.type === 'share' ? '% shaded' : t.type === 'length' ? '% of B' : t.unit
+    t.type === 'share' ? '% shaded' : t.type === 'length' ? '% of long' : t.unit
   for (const id of FADES) $(id).classList.remove('on')
   $('stamp').className = 'stamp'
   $('stamp').innerHTML = ''

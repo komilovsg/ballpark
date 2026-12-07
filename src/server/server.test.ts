@@ -255,7 +255,7 @@ after(async () => {
 })
 
 const DAY = '2026-12-20'
-const DAY_NO = 13
+const DAY_NO = 14
 
 beforeEach(() => {
   store.clear()
@@ -483,7 +483,7 @@ test('close day: freezes result, posts once, idempotent', async () => {
   const post = posts[0] as Post
   assert.match(
     post.title,
-    /^Ballpark #14 — five quick guesses · yesterday the crowd was \d+\.\d% off$/,
+    /^Ballpark #15 — five quick guesses · yesterday the crowd was \d+\.\d% off$/,
   )
   assert.deepEqual(post.postData, {day: DAY})
   assert.ok(post.stickied && post.text.length > 0)
@@ -643,7 +643,7 @@ test('a day with no players still closes and posts', async () => {
   assert.deepEqual(r.top, [])
   assert.equal(r.crowdError, null)
   assert.equal(posts.length, 1)
-  assert.equal(posts[0]?.title, 'Ballpark #14 — five quick guesses')
+  assert.equal(posts[0]?.title, 'Ballpark #15 — five quick guesses')
   assert.equal(flairs.length, 0)
   await cron()
   assert.equal(posts.length, 1)

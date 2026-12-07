@@ -47,9 +47,8 @@ export const LABEL: Record<TaskType, string> = {
   area: 'Area',
 }
 
-/** count, length and area are judged relative to the truth; share and angle in absolute units. */
-const isRel = (t: TaskType): boolean =>
-  t === 'count' || t === 'length' || t === 'area'
+/** count and area are judged relative to the truth; share, length and angle in absolute units. */
+const isRel = (t: TaskType): boolean => t === 'count' || t === 'area'
 
 export function offText(t: TaskType, guess: number, truth: number): string {
   const e = isRel(t)
@@ -57,7 +56,7 @@ export function offText(t: TaskType, guess: number, truth: number): string {
     : Math.abs(guess - truth)
   if (guess === truth) return 'spot on'
   if (isRel(t)) return `off by ${Math.round(e * 100)}%`
-  return `off by ${Math.round(e)}${t === 'share' ? ' pts' : '°'}`
+  return `off by ${Math.round(e)}${t === 'angle' ? '°' : ' pts'}`
 }
 
 export function verdict(points: number): string {
@@ -72,7 +71,7 @@ export function biasText(t: TaskType, v: number): string {
   if (n === 0) return 'spot on'
   const unit = isRel(t)
     ? '%'
-    : t === 'share'
+    : t !== 'angle'
       ? Math.abs(n) === 1
         ? ' pt'
         : ' pts'
@@ -82,7 +81,7 @@ export function biasText(t: TaskType, v: number): string {
 
 /** Bias scaled to -1..1 for the little bar. */
 export function biasFrac(t: TaskType, v: number): number {
-  const max = isRel(t) ? 0.15 : t === 'share' ? 8 : 10
+  const max = isRel(t) ? 0.15 : t === 'angle' ? 10 : 8
   return Math.max(-1, Math.min(1, v / max))
 }
 

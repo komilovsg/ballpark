@@ -39,7 +39,7 @@ export type Answer = {
 
 export type BiasRow = {
   type: TaskType
-  /** Mean signed error over recent days: relative (0.12 = over by 12%) for count/length/area, absolute for share (points) and angle (degrees). */
+  /** Mean signed error over recent days: relative (0.12 = over by 12%) for count/area, absolute for share and length (points) and angle (degrees). */
   bias: number
   days: number
 }

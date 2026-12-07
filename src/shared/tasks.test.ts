@@ -27,14 +27,15 @@ function allTasks(): {day: string; tasks: Task[]}[] {
 }
 
 const edgeGuess = (t: Task, truth: number, frac: number): number => {
-  const rel = t.type === 'count' || t.type === 'length' || t.type === 'area'
-  const tol = rel ? 0.5 : t.type === 'share' ? 20 : 35
+  const rel = t.type === 'count' || t.type === 'area'
+  const tol = rel ? 0.5 : t.type === 'angle' ? 35 : 20
   return rel ? truth * (1 + tol * frac) : truth + tol * frac
 }
 
 test('day numbers', () => {
-  assert.equal(dayNo('2026-12-08'), 1)
-  assert.equal(dayNo('2026-12-20'), 13)
+  assert.equal(dayNo('2026-12-07'), 1)
+  assert.equal(dayNo('2026-12-08'), 2)
+  assert.equal(dayNo('2026-12-20'), 14)
   assert.equal(addDays('2026-12-31', 1), '2027-01-01')
 })
 
@@ -172,6 +173,8 @@ test('scoring and truths match the prototype core', () => {
     const day = addDays(START, i)
     const mine = tasksFor(day)
     for (const p of BP.tasks(day)) {
+      // length was redefined (short as a % of long) after the prototype
+      if (p.type === 'length') continue
       const t = mine.find(x => x.type === p.type) as Task
       assert.equal(truthOf(t), p.truth, `${day} ${p.type} truth`)
       assert.equal(t.max, p.max)
@@ -181,7 +184,7 @@ test('scoring and truths match the prototype core', () => {
       }
     }
   }
-  assert.ok(checked > 30000)
+  assert.ok(checked > 20000)
   assert.equal(BP.median([1, 9, 3]), median([1, 9, 3]))
   assert.deepEqual(
     Array.from(BP.histogram([1, 4, 4, 9], 0, 10, 24)),
@@ -201,4 +204,22 @@ test('scoring is forgiving: small misses keep most points', () => {
   assert.equal(scoreOf(angle, truthOf(angle) + 10) > 50, true)
   const count = t('count')
   assert.equal(scoreOf(count, Math.round(truthOf(count) * 1.1)) > 60, true)
+})
+
+test('length: short line as a percentage of the long line, absolute error', () => {
+  for (const {tasks} of allTasks()) {
+    const t = tasks.find(x => x.type === 'length') as Task
+    const len = (a: string, b: string, c: string, d: string) =>
+      Math.hypot(
+        (t.params[c] as number) - (t.params[a] as number),
+        (t.params[d] as number) - (t.params[b] as number),
+      )
+    const short = len('ax1', 'ay1', 'ax2', 'ay2')
+    const long = len('bx1', 'by1', 'bx2', 'by2')
+    assert.ok(short < long)
+    assert.equal(truthOf(t), Math.round((100 * short) / long))
+    assert.equal(t.max, 100)
+    assert.equal(signedError(t, truthOf(t) + 7), 7)
+    assert.equal(scoreOf(t, truthOf(t) + 20), 0)
+  }
 })

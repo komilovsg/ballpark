@@ -7,7 +7,7 @@
  *  share  kind (0 pie, 1 strip), frac; pie: start, cx, cy, R;
  *         strip: x0, y0, w, h, wa1..wa3, wp1..wp3
  *  angle  vx, vy, a1, a2 (ray angles, radians), l1, l2
- *  length ax1, ay1, ax2, ay2, bx1, by1, bx2, by2 (segment endpoints)
+ *  length ax1, ay1, ax2, ay2 (short segment), bx1, by1, bx2, by2 (long segment)
  *  area   px, py (polygon vertices), s (unit square side), sqx, sqy (unit square corner)
  */
 import type {Crowd, Task, TaskType} from '../shared/api.ts'
@@ -39,6 +39,15 @@ const at = (xs: number[], i: number): number => xs[i] ?? 0
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 export const ease = (u: number): number =>
   u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2
+
+/** Uniform fit of the 4:3 stimulus box into a w x h stage (no stretching, so geometry is never distorted). */
+export function boxFit(
+  w: number,
+  h: number,
+): {scale: number; ox: number; oy: number} {
+  const scale = Math.min(w / W, h)
+  return {scale, ox: (w - W * scale) / 2, oy: (h - scale) / 2}
+}
 
 type Mode = 'stim' | 'hidden' | 'reveal'
 type Ctx = CanvasRenderingContext2D
@@ -73,9 +82,10 @@ export class Stage {
     this.dpr = dpr
     this.c.width = Math.round(w * dpr)
     this.c.height = Math.round(h * dpr)
-    this.scale = Math.min(w / W, h)
-    this.ox = (w - W * this.scale) / 2
-    this.oy = (h - this.scale) / 2
+    const f = boxFit(w, h)
+    this.scale = f.scale
+    this.ox = f.ox
+    this.oy = f.oy
     this.render()
   }
 
@@ -186,19 +196,29 @@ function hatch(c: Ctx, S: Stage, gap: number, color: string, alpha: number) {
 function hiddenFace(c: Ctx, S: Stage): void {
   hatch(c, S, 0.03, C.ink, 0.1)
   c.fillStyle = C.paper
-  c.fillRect(W / 2 - 0.4, 0.4, 0.8, 0.2)
+  c.fillRect(W / 2 - 0.55, 0.36, 1.1, 0.28)
   c.strokeStyle = C.ink
   c.lineWidth = lw(S, 1.5)
-  c.strokeRect(W / 2 - 0.4, 0.4, 0.8, 0.2)
+  c.strokeRect(W / 2 - 0.55, 0.36, 1.1, 0.28)
   text(
     c,
     S,
     'Now, your guess',
     W / 2,
-    0.5,
+    0.45,
     Math.max(14, S.scale * 0.075),
     `italic 600 {px} ${SERIF}`,
     C.ink,
+  )
+  text(
+    c,
+    S,
+    S.task?.prompt ?? '',
+    W / 2,
+    0.55,
+    Math.max(11, S.scale * 0.048),
+    `600 {px} ${SERIF}`,
+    C.vermd,
   )
 }
 
@@ -405,6 +425,33 @@ function drawAngle(c: Ctx, S: Stage, t: Task, p: number): void {
     [vx + Math.cos(a0) * l1, vy + Math.sin(a0) * l1],
     [vx + Math.cos(a1) * l2, vy + Math.sin(a1) * l2],
   ]
+  if (p < 0) {
+    // mark which angle is asked: the smaller one between the rays
+    c.beginPath()
+    c.moveTo(vx, vy)
+    c.arc(vx, vy, 0.1, a0, a0 + dir * sw, dir < 0)
+    c.closePath()
+    c.fillStyle = 'rgba(217,72,43,.12)'
+    c.fill()
+    c.beginPath()
+    c.arc(vx, vy, 0.1, a0, a0 + dir * sw, dir < 0)
+    c.strokeStyle = C.verm
+    c.lineWidth = lw(S, 2)
+    c.stroke()
+    const mid = a0 + (dir * sw) / 2
+    text(
+      c,
+      S,
+      '?',
+      vx + Math.cos(mid) * 0.16,
+      vy + Math.sin(mid) * 0.16,
+      Math.max(16, S.scale * 0.07),
+      `italic 700 {px} ${SERIF}`,
+      C.vermd,
+      'center',
+      true,
+    )
+  }
   if (p >= 0) {
     const cur = sw * p
     c.beginPath()
@@ -509,11 +556,11 @@ function drawLength(c: Ctx, S: Stage, t: Task, p: number): void {
     bar(e[0], e[1], s.ang, C.ink, 0.02)
     bar(e[2], e[3], s.ang, C.ink, 0.02)
   }
-  const fs = Math.max(15, S.scale * 0.065)
+  const fs = Math.max(14, S.scale * 0.055)
   text(
     c,
     S,
-    'A',
+    'short',
     A.cx,
     A.cy + (topA ? -0.09 : 0.09),
     fs,
@@ -525,12 +572,25 @@ function drawLength(c: Ctx, S: Stage, t: Task, p: number): void {
   text(
     c,
     S,
-    'B',
+    'long',
     B.cx,
     B.cy + (topA ? 0.09 : -0.09),
     fs,
     `italic 700 {px} ${SERIF}`,
     C.ink,
+    'center',
+    true,
+  )
+  const mono = Math.max(11, S.scale * 0.04)
+  text(
+    c,
+    S,
+    'long = 100%',
+    B.cx,
+    B.cy + (topA ? 0.15 : -0.15),
+    mono,
+    `700 {px} ${MONO}`,
+    C.vermd,
     'center',
     true,
   )
@@ -545,19 +605,6 @@ function drawLength(c: Ctx, S: Stage, t: Task, p: number): void {
   seg(B, C.verm, st1)
   for (let k = 0; k <= Math.floor(st1 * 10 + 1e-9); k++)
     bar(qb[0] + cb * u * k, qb[1] + sb * u * k, B.ang, C.verm, 0.026)
-  if (st1 >= 1)
-    text(
-      c,
-      S,
-      'B = 100%',
-      B.cx,
-      B.cy + (topA ? 0.15 : -0.15),
-      Math.max(11, S.scale * 0.04),
-      `700 {px} ${MONO}`,
-      C.vermd,
-      'center',
-      true,
-    )
   if (st2 > 0) {
     seg(A, C.verm, st2)
     const ca = Math.cos(A.ang)
@@ -654,6 +701,17 @@ function drawArea(c: Ctx, S: Stage, t: Task, p: number): void {
       c.fillRect(cell.x, cell.y, s, s)
       c.strokeStyle = 'rgba(184,53,27,.8)'
       c.strokeRect(cell.x + g / 2, cell.y + g / 2, s - g, s - g)
+      if (cell.cov >= 0.5)
+        text(
+          c,
+          S,
+          String(Math.round(cum)),
+          cell.x + s / 2,
+          cell.y + s / 2,
+          Math.max(9, S.scale * 0.032),
+          `700 {px} ${MONO}`,
+          C.vermd,
+        )
     }
   }
   c.restore()
@@ -667,6 +725,16 @@ function drawArea(c: Ctx, S: Stage, t: Task, p: number): void {
   c.strokeStyle = C.ink
   c.lineWidth = lw(S, 2)
   c.strokeRect(sqx, sqy, s, s)
+  text(
+    c,
+    S,
+    '1',
+    sqx + s / 2,
+    sqy + s / 2,
+    Math.max(13, S.scale * 0.06),
+    `italic 700 {px} ${SERIF}`,
+    C.ink,
+  )
   text(
     c,
     S,

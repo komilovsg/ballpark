@@ -19,7 +19,8 @@
  *                            the strip.
  *  angle   vx, vy     vertex; a1, a2 = ray angles in radians; l1, l2 =
  *                     ray lengths.
- *  length  ax1..ay2   segment A endpoints; bx1..by2 segment B endpoints.
+ *  length  ax1..ay2   the short segment; bx1..by2 the long segment. Truth is
+ *                     100 * short / long, always below 100.
  *  area    px, py     polygon vertices; s = unit square side;
  *                     sqx, sqy = unit square top-left corner.
  */
@@ -38,19 +39,24 @@ const TOL: {[t in TaskType]: {tol: number; rel: boolean}} = {
   count: {tol: 0.5, rel: true},
   share: {tol: 20, rel: false},
   angle: {tol: 35, rel: false},
-  length: {tol: 0.5, rel: true},
+  length: {tol: 20, rel: false},
   area: {tol: 0.5, rel: true},
 }
 
 type Meta = {unit: string; prompt: string; max: number; showFor: number}
 const META: {[t in TaskType]: Meta} = {
   count: {unit: 'dots', prompt: 'How many dots?', max: 200, showFor: 4},
-  share: {unit: '%', prompt: 'How much is shaded?', max: 100, showFor: 6},
-  angle: {unit: '°', prompt: 'How wide is the angle?', max: 180, showFor: 6},
-  length: {unit: '%', prompt: 'A is what % of B?', max: 200, showFor: 6},
+  share: {unit: '%', prompt: 'What % is shaded?', max: 100, showFor: 6},
+  angle: {unit: '°', prompt: 'How wide is this angle?', max: 180, showFor: 6},
+  length: {
+    unit: '%',
+    prompt: 'Short line is what % of long line?',
+    max: 100,
+    showFor: 6,
+  },
   area: {
     unit: 'squares',
-    prompt: 'How many small squares fit inside?',
+    prompt: 'How many small squares fit in the shape?',
     max: 50,
     showFor: 6,
   },
@@ -61,7 +67,7 @@ export const TRUTH_RANGE: {[t in TaskType]: [number, number]} = {
   count: [25, 160],
   share: [5, 95],
   angle: [10, 170],
-  length: [20, 180],
+  length: [20, 95],
   area: [4, 40],
 }
 
@@ -69,7 +75,7 @@ const PI2 = Math.PI * 2
 const ASPECT = 4 / 3
 const DAY_MS = 864e5
 /** Day #1 of the daily set. */
-const EPOCH = Date.UTC(2026, 11, 8)
+const EPOCH = Date.UTC(2026, 11, 7)
 const DOT_R = 0.017
 
 // ---------------------------------------------------------------------------
@@ -212,8 +218,10 @@ function makeTask(type: TaskType, r: Rng): Task {
     params = {vx, vy, a1, a2: a1 + (dir * truth * Math.PI) / 180, l1, l2}
   } else if (type === 'length') {
     const ratio = truth / 100
-    const hi = Math.min(0.7, 0.85 / ratio)
-    const lo = Math.min(0.28, hi * 0.75)
+    // long line (b) 0.28..0.7 of the box height, never so short that the
+    // short line (a) shrinks below 0.12
+    const hi = 0.7
+    const lo = Math.max(0.28, 0.12 / ratio)
     const lb = lo + r() * (hi - lo)
     const la = lb * ratio
     const sA = r() < 0.5 ? 1 : -1
@@ -276,7 +284,7 @@ function makeTask(type: TaskType, r: Rng): Task {
       px.push(cx + rr * Math.cos(th))
       py.push(cy + rr * Math.sin(th))
     }
-    params = {px, py, s, sqx: 1.15 + r() * 0.04, sqy: 0.14 + r() * 0.1}
+    params = {px, py, s, sqx: 1.04 + r() * 0.04, sqy: 0.14 + r() * 0.1}
   }
   return {
     type,
@@ -357,7 +365,7 @@ export function scoreOf(task: Task, guess: number): number {
   return Math.round(100 * k ** 1.5)
 }
 
-/** Guess minus truth: relative (0.12 = 12% over) for count/length/area, absolute for share and angle. */
+/** Guess minus truth: relative (0.12 = 12% over) for count/area, absolute for share, length and angle. */
 export function signedError(task: Task, guess: number): number {
   const truth = truthOf(task)
   return TOL[task.type].rel ? (guess - truth) / truth : guess - truth

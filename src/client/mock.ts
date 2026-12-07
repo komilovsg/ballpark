@@ -83,8 +83,7 @@ function shuffle<T>(xs: T[], r: Rng): T[] {
 
 /* ---------- days ---------- */
 const todayUTC = (): string => new Date().toISOString().slice(0, 10)
-/** Display number: the shared epoch starts tomorrow, so offset it for the mock. */
-const dayNo = (date: string): number => sharedDayNo(date) + 12
+const dayNo = sharedDayNo
 
 /* ---------- scoring and crowd ---------- */
 const points = (t: MockTask, g: number): number => scoreOf(t, g)
@@ -95,7 +94,7 @@ function simGuess(t: MockTask, r: Rng, sd: number, pb: number): number {
   const v = t.truth
   if (r() < 0.04) {
     g =
-      t.type === 'share'
+      t.type === 'share' || t.type === 'length'
         ? r() * 100
         : t.type === 'angle'
           ? v + r.gauss() * 45
@@ -106,7 +105,7 @@ function simGuess(t: MockTask, r: Rng, sd: number, pb: number): number {
       Math.exp(-0.01 - 0.1 * clamp((v - 50) / 110, 0, 1) + pb + sd * r.gauss())
     if (g > 40 && r() < 0.35) g = Math.round(g / 5) * 5
   } else if (t.type === 'length') {
-    g = v * Math.exp(0.03 + pb + 0.9 * sd * r.gauss())
+    g = v + 2 + pb * 40 + sd * 30 * r.gauss()
     if (r() < 0.35) g = Math.round(g / 5) * 5
   } else if (t.type === 'area') {
     g = v * Math.exp(-0.09 + pb + 1.2 * sd * r.gauss())
@@ -284,7 +283,7 @@ function stateRsp(m: Mock): StateRsp {
           count: -0.09,
           share: 4,
           angle: 5,
-          length: 0.07,
+          length: 3,
           area: -0.11,
         }[type]
         const today = a ? signed(m.ts[own] as MockTask, a.guess) : 0
